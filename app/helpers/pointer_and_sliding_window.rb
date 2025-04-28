@@ -54,7 +54,7 @@ module PointerAndSlidingWindow
       outgoing = nums[i - k]
       incoming = nums[i]
       window_sum += incoming - outgoing
-      max_sum = [max_sum, window_sum].max
+      max_sum = [ max_sum, window_sum ].max
 
       current_window = nums[(i - k + 1)..i]
       puts "Window #{i - k + 1}-#{i}: #{current_window.inspect}"
@@ -92,7 +92,7 @@ module PointerAndSlidingWindow
 
       while sum >= target
         window_len = right - left + 1
-        min_len = [min_len, window_len].min
+        min_len = [ min_len, window_len ].min
 
         puts "  - Shrinking window: [#{left}, #{right}] (size #{window_len})"
         puts "  - New min_len = #{min_len}"
@@ -113,7 +113,7 @@ module PointerAndSlidingWindow
   # Problem Statement:
   #   Given a 1-indexed, sorted array of integers numbers that is sorted in non-decreasing order, find two numbers such that they add up to a specific target number.
   #   Return the indices of the two numbers (as an array) such that they add up to the target.
-  #   
+  #
   # Input Examples:
   #   two_sum_sorted([2, 7, 11, 15], 9) => [1, 2]
   #   two_sum_sorted([1, 2, 3, 4, 4, 9, 56, 90], 8) => [4, 5]
@@ -129,7 +129,7 @@ module PointerAndSlidingWindow
 
       if sum == target
         puts "✅ Found it! Returning [#{left + 1}, #{right + 1}]"
-        return [left + 1, right + 1]  # 1-based index
+        return [ left + 1, right + 1 ]  # 1-based index
       elsif sum < target
         puts "🔼 Sum too small, moving left pointer right"
         left += 1
@@ -159,7 +159,7 @@ module PointerAndSlidingWindow
         puts "Day #{i}: New min price = #{min_price}"
       else
         profit = price - min_price
-        max_profit = [max_profit, profit].max
+        max_profit = [ max_profit, profit ].max
         puts "Day #{i}: Current price = #{price}, Profit if sold = #{profit}, Max Profit = #{max_profit}"
       end
     end
@@ -172,7 +172,7 @@ module PointerAndSlidingWindow
   #
   # Problem Statement:
   # Given a string s, find the length of the longest substring without repeating characters.
-  # 
+  #
   # Input Examples:
   #   length_of_longest_substring("abcabcbb") => 3  # "abc"
   #   length_of_longest_substring("bbbbb") => 1     # "b"
@@ -183,21 +183,21 @@ module PointerAndSlidingWindow
       left = 0                         # Start of window
       seen = {}                        # Map of char => last seen index
       max_len = 0                      # Track longest window size
-  
+
       s.chars.each_with_index do |char, right|
         # If we've seen this char and it's within the current window, shrink from left
         if seen[char] && seen[char] >= left
           puts "⚠️  Duplicate '#{char}' at #{right}, moving left from #{left} to #{seen[char] + 1}"
           left = seen[char] + 1
         end
-  
+
         seen[char] = right             # Update last seen index
         current_len = right - left + 1
-        max_len = [max_len, current_len].max
-  
+        max_len = [ max_len, current_len ].max
+
         puts "Window: '#{s[left..right]}' (#{left}-#{right}), Length = #{current_len}, Max = #{max_len}"
       end
-  
+
       puts "✅ Final max length: #{max_len}"
       max_len
     end

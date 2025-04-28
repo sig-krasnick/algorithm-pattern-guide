@@ -19,7 +19,7 @@ module StackQueueProblems
   # Time Complexity: O(n)
   def valid_parentheses(s)
     stack = []
-    map = { ')' => '(', '}' => '{', ']' => '[' }
+    map = { ")" => "(", "}" => "{", "]" => "[" }
     s.each_char.with_index do |char, idx|
       if map.values.include?(char)
         stack.push(char)
@@ -44,7 +44,7 @@ module StackQueueProblems
 
     def push(val)
       @stack.push(val)
-      min_val = @min_stack.empty? ? val : [val, @min_stack.last].min
+      min_val = @min_stack.empty? ? val : [ val, @min_stack.last ].min
       @min_stack.push(min_val)
     end
 

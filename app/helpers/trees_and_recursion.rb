@@ -33,6 +33,23 @@ module TreesAndRecursion
     nodes.first
   end
 
+  # --- Tree Visualization Helper ---
+  # Prints a visual tree structure to the console
+  def self.print_tree(root, prefix = "", is_left = true)
+    return if root.nil?
+
+    puts "#{prefix}#{is_left ? '├── ' : '└── '}#{root.val}"
+
+    if root.left || root.right
+      if root.left
+        print_tree(root.left, prefix + (is_left ? "│   " : "    "), true)
+      end
+      if root.right
+        print_tree(root.right, prefix + (is_left ? "│   " : "    "), false)
+      end
+    end
+  end
+
   # --- 1. Binary Tree Inorder Traversal ---
   # Problem: Return the inorder traversal of a binary tree's nodes' values (Left -> Root -> Right).
   # Input: [1, null, 2, 3]
@@ -41,16 +58,17 @@ module TreesAndRecursion
   def self.inorder_traversal(root)
     result = []
 
-    def dfs(node, result)
+    dfs = ->(node) do
       return if node.nil?
-      dfs(node.left, result)
+      dfs.call(node.left)
       result << node.val
-      dfs(node.right, result)
+      dfs.call(node.right)
     end
 
-    dfs(root, result)
+    dfs.call(root)
     result
   end
+
 
   # --- 2. Maximum Depth of Binary Tree ---
   # Problem: Return the maximum depth of the binary tree.
@@ -61,7 +79,7 @@ module TreesAndRecursion
     return 0 if root.nil?
     left = max_depth(root.left)
     right = max_depth(root.right)
-    [left, right].max + 1
+    [ left, right ].max + 1
   end
 
   # --- 3. Same Tree ---
@@ -84,15 +102,16 @@ module TreesAndRecursion
   def self.is_subtree(s, t)
     return false if s.nil?
 
-    def is_same(a, b)
+    is_same = ->(a, b) do
       return true if a.nil? && b.nil?
       return false if a.nil? || b.nil?
-      a.val == b.val && is_same(a.left, b.left) && is_same(a.right, b.right)
+      a.val == b.val && is_same.call(a.left, b.left) && is_same.call(a.right, b.right)
     end
 
-    return true if is_same(s, t)
+    return true if is_same.call(s, t)
     is_subtree(s.left, t) || is_subtree(s.right, t)
   end
+
 
   # --- 5. Lowest Common Ancestor of BST ---
   # Problem: Find the lowest common ancestor of two nodes in a Binary Search Tree.
@@ -118,7 +137,7 @@ module TreesAndRecursion
   # Time Complexity: O(n)
   def self.level_order(root)
     return [] if root.nil?
-    queue = [root]
+    queue = [ root ]
     result = []
 
     until queue.empty?
@@ -151,32 +170,95 @@ module TreesAndRecursion
     is_valid_bst(root.left, lower, root.val) && is_valid_bst(root.right, root.val, upper)
   end
 
-  # --- Test Runner for Quick Experiments ---
+  # --- Pretty ASCII Tree Visualization Helper ---
+  # Draws a real ASCII tree with branches (for nicer presentations)
+  def self.pretty_print(root)
+    return puts "(empty tree)" if root.nil?
 
-  def self.run_tests
-    puts "Running Day5 Trees & Recursion Quick Tests:\n"
+    height = max_depth(root)
+    width = (2 ** height) * 2
 
-    tree_root = build_tree_from_array([3, 9, 20, nil, nil, 15, 7])
+    queue = [ [ root, width / 2 ] ]
+    levels = []
 
-    puts "Max Depth:" 
-    puts max_depth(tree_root)
+    while queue.any?
+      level_size = queue.size
+      level = []
 
-    puts "\nInorder Traversal:"
-    puts inorder_traversal(tree_root).inspect
+      level_size.times do
+        node, pos = queue.shift
+        level << [ node, pos ]
 
-    puts "\nLevel Order Traversal:"
-    puts level_order(tree_root).inspect
+        if node
+          queue << [ node.left, pos - (2 ** (height - 2)) ] if height > 1
+          queue << [ node.right, pos + (2 ** (height - 2)) ] if height > 1
+        end
+      end
 
-    puts "\nTesting is_same_tree and is_subtree:"
-    tree1 = build_tree_from_array([3, 9, 20, nil, nil, 15, 7])
-    tree2 = build_tree_from_array([20, 15, 7])
+      levels << level
+      height -= 1
+    end
 
-    puts "Are tree1 and tree1 the same?"
-    puts is_same_tree(tree1, tree1) # true
+    levels.each do |level|
+      line = ""
+      prev_pos = 0
 
-    puts "\nIs tree2 a subtree of tree1?"
-    puts is_subtree(tree1, tree2) # true
+      level.each do |node, pos|
+        spaces = (pos - prev_pos).to_i
+        line += " " * spaces
+        line += node ? node.val.to_s : " "
+        prev_pos = pos + 1
+      end
 
-    puts "\nAll tests complete."
+      puts line.rstrip
+
+      # Draw branches
+      branch_line = ""
+      prev_pos = 0
+      level.each do |node, pos|
+        next unless node
+        spaces = (pos - prev_pos).to_i
+        branch_line += " " * spaces
+        branch_line += "/" if node.left
+        branch_line += "\\" if node.right
+        prev_pos = pos + 1
+      end
+      puts branch_line.rstrip unless branch_line.strip.empty?
+    end
   end
+
+    # --- Test Runner for Quick Experiments ---
+
+    def self.run_tests
+      puts "Running Day5 Trees & Recursion Quick Tests:\n"
+
+      tree_root = build_tree_from_array([ 3, 9, 20, nil, nil, 15, 7 ])
+
+      puts "Max Depth:"
+      puts max_depth(tree_root)
+
+      puts "\nInorder Traversal:"
+      puts inorder_traversal(tree_root).inspect
+
+      puts "\nLevel Order Traversal:"
+      puts level_order(tree_root).inspect
+
+      puts "\nVisual Tree Structure (Simple):"
+      print_tree(tree_root)
+
+      puts "\nPretty ASCII Tree Structure (Fancy):"
+      pretty_print(tree_root)
+
+      puts "\nTesting is_same_tree and is_subtree:"
+      tree1 = build_tree_from_array([ 3, 9, 20, nil, nil, 15, 7 ])
+      tree2 = build_tree_from_array([ 20, 15, 7 ])
+
+      puts "Are tree1 and tree1 the same?"
+      puts is_same_tree(tree1, tree1) # true
+
+      puts "\nIs tree2 a subtree of tree1?"
+      puts is_subtree(tree1, tree2) # true
+
+      puts "\nAll tests complete."
+    end
 end

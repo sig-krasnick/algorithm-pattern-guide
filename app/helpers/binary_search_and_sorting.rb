@@ -1,5 +1,4 @@
 module BinarySearchAndSorting
-
   # 1. Binary Search: Search in Sorted Array
   # Problem Statement:
   # Given a sorted array of integers and a target value, return the index if the target is found.
@@ -54,7 +53,7 @@ module BinarySearchAndSorting
       bound
     end
 
-    [find_bound(nums, target, true), find_bound(nums, target, false)]
+    [ find_bound(nums, target, true), find_bound(nums, target, false) ]
   end
 
   # 3. Sorting: Merge Sort
