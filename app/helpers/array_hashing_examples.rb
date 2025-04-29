@@ -70,6 +70,47 @@ module ArrayHashingExamples
   end
   module_function :group_anagrams
 
+  # Problem Statement:
+  #
+  # Given an array of strings 'words', group the anagrams together.
+  # Two strings are anagrams if they contain the same characters in different orders.
+  # Return a list of groups, where each group contains strings that are anagrams of each other.
+  #
+  ## Example:
+  # Input:  ["eat", "tea", "tan", "ate", "nat", "bat"]
+  # Output: [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]
+  #
+  # This method uses a character counting approach for better performance.
+  # - n = number of words
+  # - k = average length of each word
+  #
+  # Per word:
+  # - Character counting takes O(k)
+  # - Creating/using the array as a hash key takes O(k) (in Ruby, array hashing depends on contents)
+  # - Hash insert is O(1) on average
+  #
+  # Therefore, total time complexity = O(n × k)
+
+  # Reasoning:
+  # - We must visit each character in every word to correctly group anagrams.
+  # - Using counting avoids sorting (O(k log k)), making this method faster especially for longer words.
+
+  def better_group_anagrams(words)
+    groups = Hash.new { |h, k| h[k] = [] }
+
+    words.each do |word|
+      # Create a 26-length array for 'a' to 'z'
+      count = Array.new(26, 0)
+      word.each_char { |c| count[c.ord - 'a'.ord] += 1 }
+      groups[count] << word
+    end
+
+    groups.values
+  end
+end
+  module_function better_group_anagrams
+
+
   # 🔝 4. Top K Frequent Elements
   # Returns the k most frequent elements in the array.
   # Builds a frequency hash, sorts it in descending order, and returns the top k keys.
@@ -79,10 +120,8 @@ module ArrayHashingExamples
   #   Sorting the hash: O(n log n)
   #   Extracting top k: **O(k)` but dominated by the sort.
   def top_k_frequent(nums, k)
-    freq = Hash.new(0)
-    nums.each { |num| freq[num] += 1 }
-    sorted = freq.sort_by { |_, count| -count }
-    sorted.first(k).map { |pair| pair[0] }
+    freq = nums.tally
+     freq.sort_by { |_, count| -count }.map(&:first).take(k)
   end
   module_function :top_k_frequent
 
