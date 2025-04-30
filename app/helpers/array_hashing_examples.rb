@@ -101,14 +101,13 @@ module ArrayHashingExamples
     words.each do |word|
       # Create a 26-length array for 'a' to 'z'
       count = Array.new(26, 0)
-      word.each_char { |c| count[c.ord - 'a'.ord] += 1 }
+      word.each_char { |c| count[c.ord - 'a'.ord] +
       groups[count] << word
     end
 
     groups.values
   end
-end
-  module_function better_group_anagrams
+  module_function :better_group_anagrams
 
 
   # 🔝 4. Top K Frequent Elements

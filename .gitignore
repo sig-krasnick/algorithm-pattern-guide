@@ -1,0 +1,65 @@
+# Ignore bundler config
+/.bundle*
+
+# Ignore the log files
+/log/*
+!/log/.keep
+
+# Ignore tmp files
+/tmp
+/tmp/*
+!/tmp/.keep
+
+# Ignore uploaded files in development
+/public/uploads
+
+# Ignore sensitive configuration
+/config/database.yml
+/config/secrets.yml
+/config/master.key  # Add this line to ignore the master.key
+
+# Ignore environment variable files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Ignore compiled assets
+/public/assets
+/public/packs
+/public/packs-test
+
+# Ignore byebug command history
+.byebug_history
+
+# Ignore shortcut files for editors
+*~
+
+# Ignore node_modules
+/node_modules
+
+# Ignore yarn integrity file
+.yarn-integrity
+
+# Ignore the coverage directory for test results
+/coverage
+
+# Ignore test results
+/test/test.log
+/test/debug.log
+
+# Ignore RSpec temporary files
+/spec/support/.rspec_status
+
+# Ignore IDE-specific files (Add more specific to your used IDE)
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Ignore OS specific files
+.DS_Store
+Thumbs.db
+history.sqlite
+.quodo
+development.sqlite3
