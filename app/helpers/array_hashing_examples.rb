@@ -34,6 +34,7 @@ module ArrayHashingExamples
       return [ hash[complement], i ] if hash.key?(complement)
       hash[num] = i
     end
+    []  # no solution
   end
   module_function :two_sum
 

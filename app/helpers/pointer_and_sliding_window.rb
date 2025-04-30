@@ -168,17 +168,17 @@ module PointerAndSlidingWindow
     max_profit
   end
 
-  # 🟦 Longest Substring Without Repeating Characters
-  #
-  # Problem Statement:
-  # Given a string s, find the length of the longest substring without repeating characters.
-  #
-  # Input Examples:
-  #   length_of_longest_substring("abcabcbb") => 3  # "abc"
-  #   length_of_longest_substring("bbbbb") => 1     # "b"
-  #
-  # Time Complexity: O(n)
-  def length_of_longest_substring(s)
+    # 🟦 Longest Substring Without Repeating Characters
+    #
+    # Problem Statement:
+    # Given a string s, find the length of the longest substring without repeating characters.
+    #
+    # Input Examples:
+    #   length_of_longest_substring("abcabcbb") => 3  # "abc"
+    #   length_of_longest_substring("bbbbb") => 1     # "b"
+    #
+    # Time Complexity: O(n)
+
     def length_of_longest_substring(s)
       left = 0                         # Start of window
       seen = {}                        # Map of char => last seen index
@@ -201,5 +201,4 @@ module PointerAndSlidingWindow
       puts "✅ Final max length: #{max_len}"
       max_len
     end
-  end
 end
