@@ -20,6 +20,7 @@ module StackQueueProblems
   def valid_parentheses(s)
     stack = []
     map = { ")" => "(", "}" => "{", "]" => "[" }
+    s = s.gsub(/[^()\[\]{}]/, "") # remove all non parentheses characters
     s.each_char.with_index do |char, idx|
       if map.values.include?(char)
         stack.push(char)
