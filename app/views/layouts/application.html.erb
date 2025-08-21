@@ -15,9 +15,161 @@
     <link rel="apple-touch-icon" href="/icon.png">
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    
+    <style>
+      /* Complexity Tooltip Styles */
+      .complexity-tooltip {
+        position: relative;
+        display: inline-block;
+      }
+      
+      .complexity-tooltip .tooltip-content {
+        visibility: hidden;
+        opacity: 0;
+        position: fixed;
+        z-index: 1000;
+        min-width: 280px;
+        max-width: 320px;
+        background-color: #1f2937;
+        color: white;
+        text-align: left;
+        border-radius: 8px;
+        padding: 12px 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        font-size: 14px;
+        line-height: 1.4;
+        transition: opacity 0.3s, visibility 0.3s;
+        pointer-events: none;
+      }
+      
+      .complexity-tooltip .tooltip-content::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+      }
+      
+      /* Default: tooltip above */
+      .complexity-tooltip .tooltip-content {
+        margin-bottom: 10px;
+      }
+      
+      .complexity-tooltip .tooltip-content::after {
+        top: 100%;
+        border-color: #1f2937 transparent transparent transparent;
+      }
+      
+      /* When tooltip should appear below */
+      .complexity-tooltip.tooltip-below .tooltip-content {
+        margin-top: 10px;
+        margin-bottom: 0;
+      }
+      
+      .complexity-tooltip.tooltip-below .tooltip-content::after {
+        bottom: 100%;
+        top: auto;
+        border-color: transparent transparent #1f2937 transparent;
+      }
+      
+      .complexity-tooltip:hover .tooltip-content,
+      .complexity-tooltip.active .tooltip-content {
+        visibility: visible;
+        opacity: 1;
+      }
+      
+      .tooltip-content .tooltip-title {
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #fbbf24;
+      }
+      
+      .tooltip-content .tooltip-example {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid #374151;
+        font-style: italic;
+        color: #9ca3af;
+      }
+      
+      .complexity-help-icon {
+        cursor: help;
+        margin-left: 4px;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+      }
+      
+      .complexity-help-icon:hover {
+        opacity: 1;
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="bg-gray-50 min-h-screen">
     <%= yield %>
+    
+    <script>
+      // Smart tooltip positioning
+      document.addEventListener('DOMContentLoaded', function() {
+        const tooltips = document.querySelectorAll('.complexity-tooltip');
+        
+        tooltips.forEach(tooltip => {
+          const helpIcon = tooltip.querySelector('.complexity-help-icon');
+          const tooltipContent = tooltip.querySelector('.tooltip-content');
+          
+          if (helpIcon && tooltipContent) {
+            helpIcon.addEventListener('mouseenter', function() {
+              positionTooltip(tooltip, helpIcon, tooltipContent);
+            });
+          }
+        });
+        
+        function positionTooltip(container, trigger, content) {
+          const triggerRect = trigger.getBoundingClientRect();
+          const contentRect = content.getBoundingClientRect();
+          const viewportHeight = window.innerHeight;
+          const viewportWidth = window.innerWidth;
+          
+          // Calculate if tooltip fits above
+          const spaceAbove = triggerRect.top;
+          const spaceBelow = viewportHeight - triggerRect.bottom;
+          const tooltipHeight = 150; // Approximate height
+          
+          // Determine vertical position
+          let showBelow = false;
+          if (spaceAbove < tooltipHeight && spaceBelow > tooltipHeight) {
+            showBelow = true;
+          }
+          
+          // Apply positioning class
+          if (showBelow) {
+            container.classList.add('tooltip-below');
+            content.style.top = (triggerRect.bottom + window.scrollY + 10) + 'px';
+          } else {
+            container.classList.remove('tooltip-below');
+            content.style.top = (triggerRect.top + window.scrollY - tooltipHeight - 10) + 'px';
+          }
+          
+          // Center horizontally, but keep within viewport
+          const centerX = triggerRect.left + (triggerRect.width / 2);
+          const tooltipWidth = 300; // Approximate width
+          let leftPos = centerX - (tooltipWidth / 2);
+          
+          // Adjust if tooltip would go off-screen
+          if (leftPos < 10) {
+            leftPos = 10;
+          } else if (leftPos + tooltipWidth > viewportWidth - 10) {
+            leftPos = viewportWidth - tooltipWidth - 10;
+          }
+          
+          content.style.left = leftPos + 'px';
+        }
+      });
+    </script>
   </body>
 </html>

@@ -1,0 +1,132 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Search Header -->
+  <div class="mb-8">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-3xl font-bold text-gray-900">Search Results</h1>
+      <%= link_to "← Back to Categories", problems_path, 
+          class: "text-blue-600 hover:text-blue-800" %>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="max-w-2xl">
+      <%= form_with url: search_problems_path, method: :get, local: true, class: "flex" do |form| %>
+        <%= form.text_field :q, 
+            placeholder: "Search problems, patterns, or descriptions...", 
+            class: "flex-1 px-4 py-3 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg",
+            value: @query %>
+        <%= form.submit "Search", 
+            class: "px-6 py-3 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 text-lg font-medium" %>
+      <% end %>
+    </div>
+    
+    <!-- Results count -->
+    <% if @query.present? %>
+      <p class="mt-4 text-gray-600">
+        Found <strong><%= @result_count %></strong> result<%= @result_count == 1 ? '' : 's' %> for "<strong><%= @query %></strong>"
+      </p>
+    <% end %>
+  </div>
+
+  <!-- Search Results -->
+  <% if @query.blank? %>
+    <div class="text-center py-12">
+      <div class="text-gray-400 text-6xl mb-4">🔍</div>
+      <h2 class="text-xl font-semibold text-gray-900 mb-2">Start Your Search</h2>
+      <p class="text-gray-600 mb-6">Search by problem name, pattern, or description</p>
+      <p class="text-sm text-gray-500">
+        Try: "two pointers", "dynamic programming", "tree", "palindrome"
+      </p>
+    </div>
+  <% elsif @problems.empty? %>
+    <div class="text-center py-12">
+      <div class="text-gray-400 text-6xl mb-4">😕</div>
+      <h2 class="text-xl font-semibold text-gray-900 mb-2">No Results Found</h2>
+      <p class="text-gray-600 mb-6">
+        No problems found matching "<strong><%= @query %></strong>"
+      </p>
+      <div class="space-y-2 text-sm text-gray-500">
+        <p>Try searching for:</p>
+        <ul class="list-disc list-inside space-y-1">
+          <li>Problem patterns: "sliding window", "binary search", "dfs"</li>
+          <li>Data structures: "array", "tree", "graph", "stack"</li>
+          <li>Problem names: "two sum", "palindrome", "anagram"</li>
+        </ul>
+      </div>
+    </div>
+  <% else %>
+    <!-- Results List -->
+    <div class="space-y-4">
+      <% @problems.each do |problem| %>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
+          <%= link_to problem_path(problem.id), class: "block p-6 text-decoration-none" do %>
+            <div class="flex items-start justify-between mb-3">
+              <div class="flex-1">
+                <div class="flex items-center space-x-3 mb-2">
+                  <h3 class="text-xl font-semibold text-gray-900"><%= problem.title %></h3>
+                  <span class="text-sm text-gray-500">(<%= problem.category %>)</span>
+                </div>
+                <p class="text-gray-600 mb-3"><%= problem.description %></p>
+              </div>
+              
+              <div class="flex items-center space-x-3 ml-6">
+                <span class="<%= difficulty_class(problem.difficulty) %> px-3 py-1 rounded-full text-sm font-medium">
+                  <%= problem.difficulty %>
+                </span>
+                <% if problem.leetcode_url %>
+                  <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">
+                    LeetCode
+                  </span>
+                <% end %>
+              </div>
+            </div>
+            
+            <!-- Complexity info -->
+            <div class="flex items-center space-x-6 mb-3 text-sm text-gray-500">
+              <div class="flex items-center">
+                <span class="font-medium">Time:</span>
+                <span class="ml-1">
+                  <%= complexity_with_tooltip(
+                        problem.time_complexity, 
+                        problem.complexity_explanations&.dig(:time),
+                        "bg-gray-100 text-gray-700"
+                      ) %>
+                </span>
+              </div>
+              <div class="flex items-center">
+                <span class="font-medium">Space:</span>
+                <span class="ml-1">
+                  <%= complexity_with_tooltip(
+                        problem.space_complexity, 
+                        problem.complexity_explanations&.dig(:space),
+                        "bg-gray-100 text-gray-700"
+                      ) %>
+                </span>
+              </div>
+            </div>
+            
+            <!-- Examples -->
+            <% if problem.examples.any? %>
+              <div class="mb-3">
+                <span class="text-sm font-medium text-gray-700">Example: </span>
+                <span class="text-sm text-gray-600 font-mono"><%= problem.examples.first %></span>
+              </div>
+            <% end %>
+            
+            <!-- Patterns -->
+            <div class="flex flex-wrap gap-1">
+              <% problem.patterns.each do |pattern| %>
+                <span class="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+                  <%= pattern %>
+                </span>
+              <% end %>
+            </div>
+            
+            <div class="mt-4 text-blue-600 text-sm font-medium">
+              View Solution →
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

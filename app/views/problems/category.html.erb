@@ -1,0 +1,103 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Breadcrumb -->
+  <nav class="mb-6">
+    <%= link_to "All Categories", problems_path, class: "text-blue-600 hover:text-blue-800" %> 
+    <span class="text-gray-400 mx-2">></span>
+    <span class="text-gray-900 font-medium"><%= @category_name %></span>
+  </nav>
+
+  <!-- Category Header -->
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2"><%= @category_name %></h1>
+    <p class="text-gray-600 mb-4">
+      <%= @problem_count %> problem<%= @problem_count == 1 ? '' : 's' %> in this category
+    </p>
+    
+    <!-- Category patterns -->
+    <div class="flex flex-wrap gap-2">
+      <% @problems.flat_map(&:patterns).uniq.each do |pattern| %>
+        <span class="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+          <%= pattern %>
+        </span>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Problems List -->
+  <div class="space-y-4">
+    <% @problems.each do |problem| %>
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
+        <%= link_to problem_path(problem.id), class: "block p-6 text-decoration-none" do %>
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex-1">
+              <h3 class="text-xl font-semibold text-gray-900 mb-2"><%= problem.title %></h3>
+              <p class="text-gray-600 mb-3"><%= problem.description %></p>
+            </div>
+            
+            <div class="flex items-center space-x-3 ml-6">
+              <span class="<%= difficulty_class(problem.difficulty) %> px-3 py-1 rounded-full text-sm font-medium">
+                <%= problem.difficulty %>
+              </span>
+              <% if problem.leetcode_url %>
+                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">
+                  LeetCode
+                </span>
+              <% end %>
+            </div>
+          </div>
+          
+          <!-- Complexity info -->
+          <div class="flex items-center space-x-6 mb-3 text-sm text-gray-500">
+            <div class="flex items-center">
+              <span class="font-medium">Time:</span>
+              <span class="ml-1">
+                <%= complexity_with_tooltip(
+                      problem.time_complexity, 
+                      problem.complexity_explanations&.dig(:time),
+                      "bg-gray-100 text-gray-700"
+                    ) %>
+              </span>
+            </div>
+            <div class="flex items-center">
+              <span class="font-medium">Space:</span>
+              <span class="ml-1">
+                <%= complexity_with_tooltip(
+                      problem.space_complexity, 
+                      problem.complexity_explanations&.dig(:space),
+                      "bg-gray-100 text-gray-700"
+                    ) %>
+              </span>
+            </div>
+          </div>
+          
+          <!-- Examples -->
+          <% if problem.examples.any? %>
+            <div class="mb-3">
+              <span class="text-sm font-medium text-gray-700">Example: </span>
+              <span class="text-sm text-gray-600 font-mono"><%= problem.examples.first %></span>
+            </div>
+          <% end %>
+          
+          <!-- Patterns -->
+          <div class="flex flex-wrap gap-1">
+            <% problem.patterns.each do |pattern| %>
+              <span class="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+                <%= pattern %>
+              </span>
+            <% end %>
+          </div>
+          
+          <div class="mt-4 text-blue-600 text-sm font-medium">
+            View Solution →
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Back to categories -->
+  <div class="mt-8 text-center">
+    <%= link_to "← Back to All Categories", problems_path, 
+        class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" %>
+  </div>
+</div>

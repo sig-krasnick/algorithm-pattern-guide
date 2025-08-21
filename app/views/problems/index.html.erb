@@ -1,0 +1,99 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4">LeetCode Tutorial</h1>
+    <p class="text-xl text-gray-600 mb-6">
+      Master coding interview patterns with <%= @total_problems %> carefully curated problems
+    </p>
+    
+    <!-- Navigation Options -->
+    <div class="flex justify-center space-x-4 mb-6">
+      <span class="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg font-medium">Categories</span>
+      <%= link_to "Browse by Pattern", patterns_path, 
+          class: "px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium" %>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="max-w-md mx-auto">
+      <%= form_with url: search_problems_path, method: :get, local: true, class: "flex" do |form| %>
+        <%= form.text_field :q, 
+            placeholder: "Search problems...", 
+            class: "flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
+            value: params[:q] %>
+        <%= form.submit "Search", 
+            class: "px-6 py-2 bg-blue-600 text-white rounded-r-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Category Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <% @categories.each do |category, problems| %>
+      <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200">
+        <%= link_to category_problems_path(category: category), class: "block p-6 text-decoration-none" do %>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-semibold text-gray-900"><%= category %></h3>
+            <div class="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">
+              <%= problems.count %>
+            </div>
+          </div>
+          
+          <div class="space-y-2 mb-4">
+            <% problems.first(3).each do |problem| %>
+              <div class="text-sm text-gray-600 flex items-center justify-between">
+                <span><%= problem.title %></span>
+                <span class="<%= difficulty_class(problem.difficulty) %> px-2 py-1 rounded text-xs font-medium">
+                  <%= problem.difficulty %>
+                </span>
+              </div>
+            <% end %>
+            
+            <% if problems.count > 3 %>
+              <div class="text-sm text-gray-500 italic">
+                and <%= problems.count - 3 %> more...
+              </div>
+            <% end %>
+          </div>
+          
+          <div class="flex flex-wrap gap-1 mb-3">
+            <% problems.flat_map(&:patterns).uniq.first(3).each do |pattern| %>
+              <span class="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded">
+                <%= pattern %>
+              </span>
+            <% end %>
+          </div>
+          
+          <div class="text-blue-600 text-sm font-medium">
+            View Problems →
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="mt-12 bg-gray-50 rounded-lg p-6">
+    <h2 class="text-2xl font-semibold text-gray-900 mb-4">Coverage Overview</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="text-center">
+        <div class="text-3xl font-bold text-blue-600"><%= @categories.count %></div>
+        <div class="text-sm text-gray-600">Categories</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-green-600"><%= @total_problems %></div>
+        <div class="text-sm text-gray-600">Problems</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-yellow-600">
+          <%= ProblemRegistry.all.map(&:patterns).flatten.uniq.count %>
+        </div>
+        <div class="text-sm text-gray-600">Patterns</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-purple-600">
+          <%= ProblemRegistry.all.count { |p| p.difficulty == "Easy" } %>/<%= ProblemRegistry.all.count { |p| p.difficulty == "Medium" } %>/<%= ProblemRegistry.all.count { |p| p.difficulty == "Hard" } %>
+        </div>
+        <div class="text-sm text-gray-600">Easy/Med/Hard</div>
+      </div>
+    </div>
+  </div>
+</div>

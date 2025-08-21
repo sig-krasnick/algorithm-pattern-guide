@@ -10,5 +10,16 @@ Rails.application.routes.draw do
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "problems#index"
+  
+  # Problems routes
+  resources :problems, only: [:index, :show] do
+    collection do
+      get :search
+      get 'category/:category', to: 'problems#category', as: :category
+    end
+  end
+  
+  # Patterns routes
+  resources :patterns, only: [:index, :show], param: :pattern
 end

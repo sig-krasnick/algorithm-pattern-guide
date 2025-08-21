@@ -1,0 +1,120 @@
+<div class="container mx-auto px-4 py-8">
+  <div class="text-center mb-12">
+    <h1 class="text-4xl font-bold text-gray-900 mb-4">Browse by Pattern</h1>
+    <p class="text-xl text-gray-600 mb-6">
+      Master coding patterns with <%= @total_patterns %> different algorithmic approaches
+    </p>
+    
+    <!-- Navigation breadcrumb -->
+    <nav class="mb-6">
+      <%= link_to "All Categories", problems_path, class: "text-blue-600 hover:text-blue-800" %> 
+      <span class="text-gray-400 mx-2">></span>
+      <span class="text-gray-900 font-medium">Patterns</span>
+    </nav>
+  </div>
+
+  <!-- Pattern Categories -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @pattern_counts.each do |pattern, count| %>
+      <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 border border-gray-200">
+        <%= link_to pattern_path(pattern: pattern), class: "block p-6 text-decoration-none" do %>
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-semibold text-gray-900"><%= pattern %></h3>
+            <div class="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">
+              <%= count %> problem<%= count == 1 ? '' : 's' %>
+            </div>
+          </div>
+          
+          <!-- Pattern description based on type -->
+          <div class="text-gray-600 text-sm mb-4">
+            <%= pattern_description(pattern) %>
+          </div>
+          
+          <!-- Sample problems -->
+          <div class="space-y-2 mb-4">
+            <% ProblemRegistry.find_by_pattern(pattern).first(2).each do |problem| %>
+              <div class="text-sm text-gray-600 flex items-center justify-between">
+                <span><%= problem.title %></span>
+                <span class="<%= difficulty_class(problem.difficulty) %> px-2 py-1 rounded text-xs font-medium">
+                  <%= problem.difficulty %>
+                </span>
+              </div>
+            <% end %>
+            
+            <% if count > 2 %>
+              <div class="text-sm text-gray-500 italic">
+                and <%= count - 2 %> more...
+              </div>
+            <% end %>
+          </div>
+          
+          <!-- Pattern complexity info -->
+          <div class="text-xs text-gray-500 mb-3">
+            <% complexity_range = get_pattern_complexity_range(pattern) %>
+            <% if complexity_range[:time] %>
+              <div>Time: <%= complexity_range[:time] %></div>
+            <% end %>
+            <% if complexity_range[:space] %>
+              <div>Space: <%= complexity_range[:space] %></div>
+            <% end %>
+          </div>
+          
+          <div class="text-blue-600 text-sm font-medium">
+            View Problems →
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Pattern Statistics -->
+  <div class="mt-12 bg-gray-50 rounded-lg p-6">
+    <h2 class="text-2xl font-semibold text-gray-900 mb-4">Pattern Statistics</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="text-center">
+        <div class="text-3xl font-bold text-blue-600"><%= @total_patterns %></div>
+        <div class="text-sm text-gray-600">Total Patterns</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-green-600">
+          <%= @pattern_counts.values.max %>
+        </div>
+        <div class="text-sm text-gray-600">Most Used Pattern</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-yellow-600">
+          <%= (@pattern_counts.values.sum.to_f / @total_problems).round(1) %>
+        </div>
+        <div class="text-sm text-gray-600">Avg Patterns/Problem</div>
+      </div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-purple-600">
+          <%= @pattern_counts.count { |p, c| c >= 3 } %>
+        </div>
+        <div class="text-sm text-gray-600">Core Patterns (3+)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Most Popular Patterns -->
+  <div class="mt-8">
+    <h2 class="text-xl font-semibold text-gray-900 mb-4">Most Popular Patterns</h2>
+    <div class="flex flex-wrap gap-3">
+      <% @pattern_counts.first(10).each do |pattern, count| %>
+        <%= link_to pattern_path(pattern: pattern), 
+            class: "inline-flex items-center px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition-colors" do %>
+          <span class="font-medium"><%= pattern %></span>
+          <span class="ml-2 text-sm bg-blue-200 text-blue-900 rounded-full px-2 py-1">
+            <%= count %>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Back to main -->
+  <div class="mt-8 text-center">
+    <%= link_to "← Back to All Categories", problems_path, 
+        class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" %>
+  </div>
+</div>

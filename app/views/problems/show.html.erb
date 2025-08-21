@@ -1,0 +1,201 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Breadcrumb -->
+  <nav class="mb-6">
+    <%= link_to "All Categories", problems_path, class: "text-blue-600 hover:text-blue-800" %> 
+    <span class="text-gray-400 mx-2">></span>
+    <%= link_to @problem.category, category_problems_path(category: @problem.category), class: "text-blue-600 hover:text-blue-800" %>
+    <span class="text-gray-400 mx-2">></span>
+    <span class="text-gray-900 font-medium"><%= @problem.title %></span>
+  </nav>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Main Content -->
+    <div class="lg:col-span-2">
+      <!-- Problem Header -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex items-start justify-between mb-4">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2"><%= @problem.title %></h1>
+            <p class="text-lg text-gray-600"><%= @problem.description %></p>
+          </div>
+          <div class="flex items-center space-x-3 ml-6">
+            <span class="<%= difficulty_class(@problem.difficulty) %> px-4 py-2 rounded-full text-sm font-medium">
+              <%= @problem.difficulty %>
+            </span>
+          </div>
+        </div>
+
+        <!-- Examples -->
+        <% if @problem.examples.any? %>
+          <div class="border-t pt-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Examples</h3>
+            <div class="space-y-2">
+              <% @problem.examples.each_with_index do |example, index| %>
+                <div class="bg-gray-50 rounded p-3">
+                  <span class="text-sm font-medium text-gray-700">Example <%= index + 1 %>: </span>
+                  <code class="text-sm text-gray-800"><%= example %></code>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- LeetCode Link -->
+        <% if @problem.leetcode_url %>
+          <div class="border-t pt-4 mt-4">
+            <%= link_to @problem.leetcode_url, target: "_blank", rel: "noopener", 
+                class: "inline-flex items-center px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors" do %>
+              <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+              </svg>
+              Solve on LeetCode
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Source Code -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div class="flex items-center justify-between p-4 border-b border-gray-200">
+          <h2 class="text-xl font-semibold text-gray-900">Implementation</h2>
+          <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-500">Ruby</span>
+            <button onclick="copyCode()" class="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors">
+              Copy Code
+            </button>
+          </div>
+        </div>
+        
+        <div class="relative">
+          <pre id="source-code" class="language-ruby overflow-x-auto p-6 bg-gray-50 text-sm"><code><%= @source_code %></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="lg:col-span-1">
+      <!-- Complexity Analysis -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Complexity Analysis</h3>
+        
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-gray-700 font-medium">Time Complexity:</span>
+            <%= complexity_with_tooltip(
+                  @problem.time_complexity, 
+                  @problem.complexity_explanations&.dig(:time),
+                  "bg-green-100 text-green-800"
+                ) %>
+          </div>
+          
+          <div class="flex items-center justify-between">
+            <span class="text-gray-700 font-medium">Space Complexity:</span>
+            <%= complexity_with_tooltip(
+                  @problem.space_complexity, 
+                  @problem.complexity_explanations&.dig(:space),
+                  "bg-blue-100 text-blue-800"
+                ) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patterns & Tags -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Patterns & Techniques</h3>
+        
+        <div class="flex flex-wrap gap-2">
+          <% @problem.patterns.each do |pattern| %>
+            <%= link_to pattern_path(pattern: pattern), 
+                class: "bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full font-medium hover:bg-blue-200 transition-colors" do %>
+              <%= pattern %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Problem Info -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Problem Details</h3>
+        
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Category:</span>
+            <span class="font-medium"><%= @problem.category %></span>
+          </div>
+          
+          <div class="flex justify-between">
+            <span class="text-gray-600">Difficulty:</span>
+            <span class="<%= difficulty_class(@problem.difficulty) %> px-2 py-1 rounded text-xs font-medium">
+              <%= @problem.difficulty %>
+            </span>
+          </div>
+          
+          <div class="flex justify-between">
+            <span class="text-gray-600">Module:</span>
+            <span class="font-mono text-xs"><%= @problem.module_name %></span>
+          </div>
+          
+          <div class="flex justify-between">
+            <span class="text-gray-600">Method:</span>
+            <span class="font-mono text-xs"><%= @problem.method_name %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Problems -->
+      <% if @related_problems.any? %>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <h3 class="text-lg font-semibold text-gray-900 mb-4">Related Problems</h3>
+          
+          <div class="space-y-3">
+            <% @related_problems.each do |related| %>
+              <%= link_to problem_path(related.id), class: "block p-3 bg-gray-50 rounded hover:bg-gray-100 transition-colors text-decoration-none" do %>
+                <div class="font-medium text-gray-900 text-sm"><%= related.title %></div>
+                <div class="text-xs text-gray-600 mt-1">
+                  <span class="<%= difficulty_class(related.difficulty) %> px-2 py-1 rounded">
+                    <%= related.difficulty %>
+                  </span>
+                  <span class="ml-2"><%= related.time_complexity %></span>
+                </div>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="mt-8 flex justify-between items-center">
+    <%= link_to "← Back to #{@problem.category}", category_problems_path(category: @problem.category), 
+        class: "inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" %>
+    
+    <div class="text-center">
+      <%= link_to "View All Categories", problems_path, 
+          class: "text-blue-600 hover:text-blue-800 text-sm font-medium" %>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyCode() {
+  const codeElement = document.getElementById('source-code');
+  const textToCopy = codeElement.textContent;
+  
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    const button = event.target;
+    const originalText = button.textContent;
+    button.textContent = 'Copied!';
+    button.classList.add('bg-green-100', 'text-green-700');
+    button.classList.remove('bg-gray-100', 'text-gray-700');
+    
+    setTimeout(() => {
+      button.textContent = originalText;
+      button.classList.remove('bg-green-100', 'text-green-700');
+      button.classList.add('bg-gray-100', 'text-gray-700');
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy: ', err);
+  });
+}
+</script>
