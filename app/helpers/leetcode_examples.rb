@@ -1,4 +1,4 @@
-module Leetcode_Examples
+module LeetcodeExamples
   def is_alien_sorted(words, order)
     alphabet_hash = {}
     order.chars.each_with_index do |letter, index|
