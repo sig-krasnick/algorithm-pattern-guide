@@ -102,7 +102,7 @@ module ArrayHashingExamples
     words.each do |word|
       # Create a 26-length array for 'a' to 'z'
       count = Array.new(26, 0)
-      word.each_char { |c| count[c.ord - 'a'.ord] +
+      word.each_char { |c| count[c.ord - 'a'.ord] += 1 }
       groups[count] << word
     end
 
